@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#181818" />
+    <title>Render Studio — Minecraft ポーズエディター</title>
+    <script type="module" crossorigin src="./assets/index-CBMVh2aB.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bgv6HTzn.css">
+  </head>
+  <body>
+    <header class="header">
+      <div class="identity">
+        <div class="mark" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z" />
+            <path d="m3 8 9 5 9-5m-9 5v8m-4.5-15.5 9 5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand">Render Studio</div>
+          <div class="subtitle">Minecraft ポーズエディター</div>
+        </div>
+      </div>
+      <button class="primary" id="export" type="button" disabled>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg
+        >透過PNGを保存
+      </button>
+    </header>
+    <main class="workspace">
+      <section class="preview" aria-labelledby="preview-heading">
+        <div class="preview-bar">
+          <h1 id="preview-heading">3Dプレビュー</h1>
+          <div class="camera-tools">
+            <label class="finish-toggle"
+              ><input id="finish" type="checkbox" checked />立体仕上げ</label
+            >
+            <button id="front" type="button">正面</button
+            ><button id="reset-camera" type="button">視点を戻す</button>
+          </div>
+        </div>
+        <div id="stage" class="stage">
+          <div class="export-frame" aria-hidden="true"></div>
+          <p id="canvas-status" role="status">モデルを読み込み中…</p>
+        </div>
+        <div class="lens-settings" aria-label="カメラ設定">
+          <label class="lens-control" for="fov">
+            画角 (FOV)<input
+              id="fov"
+              type="range"
+              min="15"
+              max="80"
+              value="32"
+            />
+            <output id="fov-value" for="fov" aria-hidden="true">32°</output>
+          </label>
+          <label class="finish-toggle"
+            ><input id="orthographic" type="checkbox" checked />平行投影</label
+          >
+        </div>
+        <div class="preview-footer">
+          <span class="camera-shortcuts"
+            ><kbd>Alt</kbd>＋ドラッグ <span>左　回転</span><span>中　移動</span
+            ><span>右　拡大縮小</span></span
+          >
+          <span class="export-size">書き出し枠 <b>1024 × 1024</b></span>
+        </div>
+      </section>
+      <aside class="inspector" aria-label="モデルとポーズの設定">
+        <section class="panel">
+          <h2>スキン</h2>
+          <form id="skin-lookup" class="skin-lookup">
+            <label for="mcid">MCID <small>Java版</small></label>
+            <div class="skin-lookup-row">
+              <input
+                id="mcid"
+                type="text"
+                name="name"
+                required
+                maxlength="16"
+                pattern="[A-Za-z0-9_]{1,16}"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                title="半角英数字とアンダースコア"
+                aria-describedby="skin-lookup-status"
+              />
+              <button type="submit">取得</button>
+            </div>
+            <p id="skin-lookup-status" role="status"></p>
+          </form>
+          <div class="skin-card">
+            <img id="skin-thumb" alt="" />
+            <div class="skin-info">
+              <strong id="skin-name">サンプルスキン</strong
+              ><small>64 × 64 PNG</small>
+            </div>
+            <label class="upload"
+              >差し替え<input id="skin" type="file" accept=".png,image/png"
+            /></label>
+          </div>
+          <fieldset class="row">
+            <legend>腕のタイプ</legend>
+            <div class="segments">
+              <label
+                ><input
+                  type="radio"
+                  name="arm"
+                  value="classic"
+                  checked
+                />通常</label
+              ><label><input type="radio" name="arm" value="slim" />細腕</label>
+            </div>
+          </fieldset>
+          <label class="slider" for="thickness"
+            ><span
+              >外層の厚み <output id="thickness-value">0.30 px</output></span
+            ><input
+              id="thickness"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.30"
+          /></label>
+        </section>
+        <section class="panel pose">
+          <div class="section-title">
+            <h2>ポーズ</h2>
+            <button id="reset-pose" type="button" class="quiet">
+              リセット
+            </button>
+          </div>
+          <h3 class="control-title">プリセット</h3>
+          <div class="presets" aria-label="ポーズプリセット">
+            <button type="button" data-preset="stand">直立</button
+            ><button type="button" data-preset="walk">歩く</button
+            ><button type="button" data-preset="wave">手を振る</button>
+          </div>
+          <h3 class="control-title">部位</h3>
+          <div class="part-picker" aria-label="調整する部位" id="parts"></div>
+          <div class="tool-picker" aria-label="軸の操作">
+            <button id="move-tool" type="button" aria-keyshortcuts="E">
+              移動 <kbd>E</kbd>
+            </button>
+            <button id="rotate-tool" type="button" aria-keyshortcuts="R">
+              回転 <kbd>R</kbd>
+            </button>
+            <button id="key-light-tool" type="button">主光源</button>
+          </div>
+          <div id="pose-controls"></div>
+          <button id="reset-light" class="quiet" type="button" hidden>
+            光源位置を戻す
+          </button>
+        </section>
+      </aside>
+      <p id="message" class="message" role="status" hidden></p>
+    </main>
+  </body>
+</html>
